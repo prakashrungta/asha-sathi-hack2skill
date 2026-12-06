@@ -521,7 +521,7 @@ export class GeminiLiveSession {
     const db = getDb();
     const hh = db.prepare('SELECT * FROM households WHERE id = ?').get(householdId) as any;
     if (hh) {
-      await this.executeTool('draft_visit', {
+      const draftRes = await this.executeTool('draft_visit', {
         household_id: householdId,
         child_name: hh.child_name,
         vaccine: 'Penta-2',
@@ -529,9 +529,24 @@ export class GeminiLiveSession {
         symptoms: ['Sister has bukhar (fever)']
       });
 
+      if (this.isLiveConnected && this.liveClient) {
+        try {
+          this.liveClient.sendClientContent({
+            turns: [{
+              role: 'user',
+              parts: [{
+                text: `I selected ${hh.mother_name} (${hh.ward}, ID ${householdId}) for child ${hh.child_name}. Draft ${draftRes.draft_id} is created with Penta-2 tomorrow and sister fever reported. Read it back briefly in Hindi and ask Kya main yeh save kar doon?`
+              }]
+            }],
+            turnComplete: true
+          });
+          return;
+        } catch (e) {}
+      }
+
       this.callbacks.sendVoiceMessage({
         type: 'TRANSCRIPT_DELTA',
-        text: `${hh.mother_name} (${hh.ward}) chuni gayi. Rahul ke liye kal Penta-2 draft kiya hai, aur bukhar ki warning ANM ko bheji jayegi. Kya save kar doon?`,
+        text: `${hh.mother_name} (${hh.ward}) chuni gayi. ${hh.child_name} ke liye kal Penta-2 draft kiya hai, aur bukhar ki warning ANM ko bheji jayegi. Kya save kar doon?`,
         isUser: false,
         isFinal: true
       });

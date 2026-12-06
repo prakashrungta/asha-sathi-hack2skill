@@ -7,6 +7,7 @@ export class AudioClient {
   private audioCtx: AudioContext | null = null;
   private micStream: MediaStream | null = null;
   private workletNode: AudioWorkletNode | null = null;
+  private silentGainNode: GainNode | null = null;
   private scheduledSources: AudioBufferSourceNode[] = [];
   private nextPlayTime = 0;
   private isCapturing = false;
@@ -57,6 +58,11 @@ export class AudioClient {
     };
 
     source.connect(this.workletNode);
+    // Keep AudioWorklet graph active in Chromium via silent gain sink
+    this.silentGainNode = this.audioCtx.createGain();
+    this.silentGainNode.gain.value = 0;
+    this.workletNode.connect(this.silentGainNode);
+    this.silentGainNode.connect(this.audioCtx.destination);
     this.isCapturing = true;
   }
 
@@ -73,6 +79,11 @@ export class AudioClient {
       this.workletNode = null;
     }
 
+    if (this.silentGainNode) {
+      this.silentGainNode.disconnect();
+      this.silentGainNode = null;
+    }
+
     this.isCapturing = false;
   }
 
@@ -85,9 +96,19 @@ export class AudioClient {
       this.audioCtx = new AudioContextClass();
     }
 
-    const int16Array = pcmData instanceof Int16Array 
-      ? pcmData 
-      : new Int16Array(pcmData instanceof ArrayBuffer ? pcmData : pcmData.buffer);
+    if (this.audioCtx.state === 'suspended') {
+      this.audioCtx.resume().catch(() => {});
+    }
+
+    let int16Array: Int16Array;
+    if (pcmData instanceof Int16Array) {
+      int16Array = pcmData;
+    } else {
+      const bytes = pcmData instanceof Uint8Array ? pcmData : new Uint8Array(pcmData);
+      const evenLen = bytes.byteLength - (bytes.byteLength % 2);
+      if (evenLen <= 0) return;
+      int16Array = new Int16Array(bytes.buffer, bytes.byteOffset, evenLen / 2);
+    }
 
     if (int16Array.length === 0) return;
 
