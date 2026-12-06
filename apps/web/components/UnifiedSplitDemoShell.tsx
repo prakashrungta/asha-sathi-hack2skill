@@ -154,8 +154,8 @@ export default function UnifiedSplitDemoShell() {
       <div className="flex-1 grid grid-cols-12 overflow-hidden">
         
         {/* LEFT COLUMN: ASHA MOBILE SMARTPHONE FRAME (390 x 844) */}
-        <div className="col-span-12 xl:col-span-4 bg-slate-900/80 p-6 flex flex-col items-center justify-center border-r border-slate-800 overflow-y-auto">
-          <div className="flex items-center gap-2 mb-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
+        <div className="col-span-12 xl:col-span-4 bg-slate-900/80 p-6 flex flex-col items-center justify-start border-r border-slate-800 overflow-y-auto">
+          <div className="flex items-center gap-2 mb-5 text-xs font-bold text-slate-400 uppercase tracking-widest">
             <Smartphone className="w-4 h-4 text-teal-400" />
             <span>ASHA Frontline Phone (390 x 844)</span>
           </div>

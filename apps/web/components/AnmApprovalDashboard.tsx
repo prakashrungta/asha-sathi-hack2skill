@@ -221,7 +221,7 @@ export default function AnmApprovalDashboard() {
       
       {/* 1. TOP HEADER BAR */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div className="max-w-[1440px] mx-auto px-6 h-16 flex items-center justify-between">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2">
           
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg bg-[#0F172A] flex items-center justify-center text-white font-bold text-lg">
@@ -406,6 +406,8 @@ export default function AnmApprovalDashboard() {
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
                 <input
+                  id="due-list-filter"
+                  name="due-list-filter"
                   type="text"
                   value={dueSearch}
                   onChange={(e) => setDueSearch(e.target.value)}
@@ -592,7 +594,7 @@ export default function AnmApprovalDashboard() {
                           <td className="p-2.5 font-bold text-[#0F172A]">{r.child_name}</td>
                           <td className="p-2.5 font-mono text-slate-500">{r.household_id}</td>
                           <td className="p-2.5 font-semibold text-blue-700">{r.vaccine}</td>
-                          <td className="p-2.5 font-bold text-emerald-700">{r.status}</td>
+                          <td className={`p-2.5 font-bold ${r.is_reverted ? 'text-amber-700' : 'text-emerald-700'}`}>{r.is_reverted ? 'REVERTED' : r.status}</td>
                           <td className="p-2.5 text-slate-500">{r.scheduled_date}</td>
                         </tr>
                       ))
