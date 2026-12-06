@@ -1,0 +1,15 @@
+{
+  "name": "asha-saathi-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:gateway": "npm --workspace=@asha-saathi/gateway run dev",
+    "dev:web": "npm --workspace=@asha-saathi/web run dev",
+    "test:gateway": "npm --workspace=@asha-saathi/gateway test",
+    "seed": "npm --workspace=@asha-saathi/gateway run seed",
+    "build": "npm --workspace=@asha-saathi/gateway run build && npm --workspace=@asha-saathi/web run build"
+  }
+}
