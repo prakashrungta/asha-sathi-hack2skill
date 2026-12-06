@@ -17,6 +17,27 @@ export class AudioClient {
     this.onAudioChunk = onAudioChunk;
   }
 
+  /**
+   * Unlocks Web Audio playback synchronously inside a user click/tap gesture.
+   */
+  public unlockAudio(): void {
+    if (typeof window === 'undefined') return;
+    if (!this.audioCtx) {
+      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+      this.audioCtx = new AudioContextClass();
+    }
+    if (this.audioCtx.state === 'suspended') {
+      this.audioCtx.resume().catch(() => {});
+    }
+    try {
+      const buf = this.audioCtx.createBuffer(1, 1, 24000);
+      const src = this.audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(this.audioCtx.destination);
+      src.start(0);
+    } catch (e) {}
+  }
+
   public async startCapture(): Promise<void> {
     if (this.isCapturing) return;
 

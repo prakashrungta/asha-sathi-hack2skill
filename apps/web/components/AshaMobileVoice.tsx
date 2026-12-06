@@ -77,6 +77,7 @@ export default function AshaMobileVoice() {
       try {
         const wsUrl = `${getWsBaseUrl()}/ws/voice`;
         ws = new WebSocket(wsUrl);
+        ws.binaryType = 'arraybuffer';
         wsRef.current = ws;
 
         ws.onopen = () => {
@@ -146,7 +147,7 @@ export default function AshaMobileVoice() {
                   // Browser TTS fallback only when Gemini Live native audio is inactive
                   if (!msg.isUser && !isLiveGeminiRef.current && typeof window !== 'undefined' && 'speechSynthesis' in window) {
                     try {
-                      window.speechSynthesis.cancel();
+                      if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
                       const utter = new SpeechSynthesisUtterance(msg.text);
                       utter.lang = langRef.current.bcp47;
                       utter.onstart = () => {
@@ -161,7 +162,7 @@ export default function AshaMobileVoice() {
                       };
                       utter.onend = resumeRec;
                       utter.onerror = resumeRec;
-                      window.speechSynthesis.speak(utter);
+                      setTimeout(() => window.speechSynthesis.speak(utter), 30);
                     } catch (e) {}
                   }
                 }
@@ -222,6 +223,7 @@ export default function AshaMobileVoice() {
     const onDemoCommand = (ev: any) => {
       const payload = ev?.detail;
       if (!payload) return;
+      audioClientRef.current?.unlockAudio();
       if (payload.type === 'MANUAL_SELECT_HOUSEHOLD') {
         setSelectedHousehold(payload.household_id === 'HH-01' ? 'ward2' : 'ward4');
       }
@@ -326,6 +328,7 @@ export default function AshaMobileVoice() {
   };
 
   const toggleMic = async () => {
+    audioClientRef.current?.unlockAudio();
     if (!isListeningRef.current) {
       isListeningRef.current = true;
       setIsListening(true);
@@ -387,6 +390,7 @@ export default function AshaMobileVoice() {
   };
 
   const handleSelectHousehold = (wardKey: string) => {
+    audioClientRef.current?.unlockAudio();
     setSelectedHousehold(wardKey);
     const hhId = wardKey === 'ward2' ? 'HH-01' : 'HH-02';
     if (wsRef.current?.readyState === WebSocket.OPEN && !isOffline) {
@@ -395,6 +399,7 @@ export default function AshaMobileVoice() {
   };
 
   const handleConfirm = async () => {
+    audioClientRef.current?.unlockAudio();
     setIsConfirmed(true);
     if (wsRef.current?.readyState === WebSocket.OPEN && !isOffline) {
       wsRef.current.send(JSON.stringify({
@@ -411,6 +416,7 @@ export default function AshaMobileVoice() {
   };
 
   const handleUndo = async () => {
+    audioClientRef.current?.unlockAudio();
     if (wsRef.current?.readyState === WebSocket.OPEN && !isOffline) {
       wsRef.current.send(JSON.stringify({
         type: 'TEXT_PROMPT',

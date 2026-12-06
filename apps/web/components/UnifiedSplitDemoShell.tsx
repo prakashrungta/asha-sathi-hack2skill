@@ -38,7 +38,7 @@ export default function UnifiedSplitDemoShell() {
         type: 'MANUAL_SELECT_HOUSEHOLD',
         household_id: 'HH-01'
       });
-    }, 3500));
+    }, 5500));
 
     // Step 3: Mid-Sentence Barge-In
     timersRef.current.push(setTimeout(() => {
@@ -49,7 +49,7 @@ export default function UnifiedSplitDemoShell() {
         text: 'Nahi, Penta-3!',
         client_ts: Date.now()
       });
-    }, 7500));
+    }, 11000));
 
     // Step 4: Confirm and atomic commit
     timersRef.current.push(setTimeout(() => {
@@ -60,13 +60,13 @@ export default function UnifiedSplitDemoShell() {
         text: 'Haan, save kar do',
         client_ts: Date.now()
       });
-    }, 11500));
+    }, 16500));
 
     // Completed
     timersRef.current.push(setTimeout(() => {
       setDemoState('completed');
       setStepMessage('1:08-1:28: Complete! Proved multi-register commit, ANM approval queue & instant barge-in.');
-    }, 14500));
+    }, 21000));
   };
 
   const simulateBargeIn = () => {

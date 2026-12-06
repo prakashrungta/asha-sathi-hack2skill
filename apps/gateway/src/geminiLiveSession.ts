@@ -308,6 +308,7 @@ export class GeminiLiveSession {
 
     // If connected to real Gemini Live API, forward text turn to Gemini
     if (this.isLiveConnected && this.liveClient) {
+      this.callbacks.sendVoiceMessage({ type: 'AUDIO_STOP' });
       this.currentSpeechStartTime = tEnd;
       try {
         this.liveClient.sendClientContent({
